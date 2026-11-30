@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Review & Verification Queue</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0f172a;
+      --accent-2: #0284c7;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --success-text: #166534;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 24px 20px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+
+    header p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      background: var(--surface);
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    .range-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .btn {
+      background: var(--accent-2);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { opacity: 0.92; }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .lead-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .lead-card.verified {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .lead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .lead-title {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .score-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .preview {
+      margin: 0 0 12px;
+      color: #1e293b;
+      font-size: 0.94rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+
+    .review-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checklist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.86rem;
+    }
+
+    .checklist label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .pitch-area {
+      width: 100%;
+      min-height: 78px;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .verified-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--success-text);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Buyer Lead Review & Human Verification Queue</h1>
+      <p>Filter scored leads, verify buyer intent & scope manually, and prepare tailored pitches before sending.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <input type="text" id="searchInput" placeholder="Search title, skills, or source..." />
+
+      <div class="range-wrap">
+        <label for="minScoreRange">Minimum Score: <strong id="minScoreVal">40</strong>/100</label>
+        <input type="range" id="minScoreRange" min="0" max="100" step="5" value="40" />
+      </div>
+
+      <label class="check-inline">
+        <input type="checkbox" id="buyerOnlyCheckbox" checked />
+        Buyer intent only (&gt; 0)
+      </label>
+
+      <div>
+        <label class="btn btn-secondary" for="jsonFileInput" style="display: inline-block; text-align: center; width: 100%;">
+          Load leads.json
+        </label>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display: none;" />
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="statusText">Showing sample leads (drop leads.json in repo root to auto-load)</span>
+      <span id="verifiedCountText">0 verified</span>
+    </div>
+
+    <div id="leadsList"></div>
+  </main>
+
+  <script>
+    const SAMPLE_LEADS = [
+      {
+        id: "sample-1",
+        source: "RSS Feed A",
+        title: "Need someone to clean 2,000 rows of CSV & PDF invoice data",
+        body_preview: "Looking for help extracting tables from 40 PDF invoices into a clean Excel sheet with deduplication. Willing to pay fixed budget.",
+        intent_score: 45,
+        skill_score: 30,
+        total_score: 75,
+        matched_intent: ["looking for", "need someone to", "willing to pay", "budget"],
+        matched_skills: ["Excel / Data Cleanup (excel, csv)", "PDF Extraction (invoices)"],
+        verified_by_human: false
+      },
+      {
+        id: "sample-2",
+        source: "RSS Feed B",
+        title: "Looking for market research brief and SOP for small logistics team",
+        body_preview: "We need someone to write a clear SOP and supplier checklist for our shipping workflow. Will pay upon completion.",
+        intent_score: 45,
+        skill_score: 30,
+        total_score: 75,
+        matched_intent: ["looking for", "need someone to", "will pay"],
+        matched_skills: ["Business Research & SOPs (sop, market research)", "Python & Automation (workflow)"],
+        verified_by_human: false
+      },
+      {
+        id: "sample-3",
+        source: "RSS Feed C",
+        title: "I will format your Excel spreadsheets and write Python scripts",
+        body_preview: "Offering fast data cleaning and automation services. DM me if you need help.",
+        intent_score: 0,
+        skill_score: 40,
+        total_score: 40,
+        matched_intent: [],
+        matched_skills: ["Excel / Data Cleanup (excel, spreadsheet)", "Python & Automation (python, automation)"],
+        verified_by_human: false
+      }
+    ];
+
+    let leadsData = [...SAMPLE_LEADS];
+    const checkState = {}; // leadId -> { c1, c2, c3 }
+
+    const searchInput = document.getElementById("searchInput");
+    const minScoreRange = document.getElementById("minScoreRange");
+    const minScoreVal = document.getElementById("minScoreVal");
+    const buyerOnlyCheckbox = document.getElementById("buyerOnlyCheckbox");
+    const jsonFileInput = document.getElementById("jsonFileInput");
+    const leadsList = document.getElementById("leadsList");
+    const statusText = document.getElementById("statusText");
+    const verifiedCountText = document.getElementById("verifiedCountText");
+
+    function defaultPitch(lead) {
+      return `Hi—saw your post "${lead.title}". I can help clean and structure this accurately with clear formatting, deduplication/verification, and a fast turnaround. Happy to share a quick sample or confirm exact deliverables and timeline.`;
+    }
+
+    function isLeadVerified(id) {
+      const st = checkState[id] || {};
+      return Boolean(st.c1 && st.c2 && st.c3);
+    }
+
+    function updateVerifiedSummary() {
+      const count = leadsData.filter((l) => isLeadVerified(l.id)).length;
+      verifiedCountText.textContent = `${count} verified by you`;
+    }
+
+    function renderLeads() {
+      const q = searchInput.value.trim().toLowerCase();
+      const minScore = Number(minScoreRange.value);
+      const buyerOnly = buyerOnlyCheckbox.checked;
+
+      const filtered = leadsData.filter((lead) => {
+        if (lead.total_score < minScore) return false;
+        if (buyerOnly && lead.intent_score <= 0) return false;
+        if (q) {
+          const hay = `${lead.title} ${lead.body_preview || ""} ${lead.source} ${(lead.matched_skills || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      leadsList.innerHTML = "";
+      if (filtered.length === 0) {
+        leadsList.innerHTML = `<div class="lead-card"><p class="preview">No leads match your current filters. Try lowering Minimum Score or unchecking Buyer intent only.</p></div>`;
+        updateVerifiedSummary();
+        return;
+      }
+
+      filtered.forEach((lead) => {
+        if (!checkState[lead.id]) {
+          checkState[lead.id] = { c1: false, c2: false, c3: false };
+        }
+        const st = checkState[lead.id];
+        const verified = isLeadVerified(lead.id);
+
+        const card = document.createElement("article");
+        card.className = `lead-card ${verified ? "verified" : ""}`;
+
+        const intentTags = (lead.matched_intent || []).map((t) => `<span class="tag">Intent: ${escapeHtml(t)}</span>`).join("");
+        const skillTags = (lead.matched_skills || []).map((s) => `<span class="tag">${escapeHtml(s)}</span>`).join("");
+
+        card.innerHTML = `
+          <div class="lead-top">
+            <h2 class="lead-title">${escapeHtml(lead.title)}</h2>
+            <span class="score-badge">${lead.total_score}/100</span>
+          </div>
+          <div class="meta">Source: <strong>${escapeHtml(lead.source)}</strong> • Intent: ${lead.intent_score}/45 • Skills: ${lead.skill_score}/55</div>
+          <p class="preview">${escapeHtml(lead.body_preview || "")}</p>
+          <div class="tags">${intentTags}${skillTags}</div>
+
+          <div class="review-box">
+            <div class="checklist">
+              <label><input type="checkbox" data-id="${lead.id}" data-key="c1" ${st.c1 ? "checked" : ""} /> Genuine buyer/hiring post</label>
+              <label><input type="checkbox" data-id="${lead.id}" data-key="c2" ${st.c2 ? "checked" : ""} /> Scope & output clear</label>
+              <label><input type="checkbox" data-id="${lead.id}" data-key="c3" ${st.c3 ? "checked" : ""} /> Pitch/sample checked</label>
+            </div>
+            <textarea class="pitch-area" id="pitch-${lead.id}">${escapeHtml(defaultPitch(lead))}</textarea>
+            <div class="card-actions">
+              <button class="btn" data-copy="${lead.id}">Copy Draft Pitch</button>
+              ${verified ? `<span class="verified-pill">✓ Confirmed Ready</span>` : `<span class="meta" style="margin:0;">Check all 3 boxes after reviewing</span>`}
+            </div>
+          </div>
+        `;
+
+        leadsList.appendChild(card);
+      });
+
+      updateVerifiedSummary();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function tryAutoLoadLeadsJson() {
+      try {
+        const res = await fetch("./leads.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.leads)) {
+          leadsData = data.leads;
+          statusText.textContent = `Loaded ${leadsData.length} leads from leads.json`;
+          renderLeads();
+        }
+      } catch (_) {
+        // Fallback to sample leads when opened locally via file://
+      }
+    }
+
+    jsonFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          const list = Array.isArray(parsed) ? parsed : parsed.leads;
+          if (Array.isArray(list)) {
+            leadsData = list;
+            statusText.textContent = `Loaded ${leadsData.length} leads from ${file.name}`;
+            renderLeads();
+          }
+        } catch (err) {
+          alert("Could not parse JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    leadsList.addEventListener("change", (e) => {
+      const target = e.target;
+      if (target.matches('input[type="checkbox"][data-id]')) {
+        const id = target.getAttribute("data-id");
+        const key = target.getAttribute("data-key");
+        if (!checkState[id]) checkState[id] = { c1: false, c2: false, c3: false };
+        checkState[id][key] = target.checked;
+        renderLeads();
+      }
+    });
+
+    leadsList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-copy]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-copy");
+      const textarea = document.getElementById(`pitch-${id}`);
+      if (!textarea) return;
+      try {
+        await navigator.clipboard.writeText(textarea.value);
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy Draft Pitch"; }, 1400);
+      } catch (_) {
+        textarea.select();
+        document.execCommand("copy");
+      }
+    });
+
+    searchInput.addEventListener("input", renderLeads);
+    minScoreRange.addEventListener("input", () => {
+      minScoreVal.textContent = minScoreRange.value;
+      renderLeads();
+    });
+    buyerOnlyCheckbox.addEventListener("change", renderLeads);
+
+    renderLeads();
+    tryAutoLoadLeadsJson();
+  </script>
+</body>
+</html>
