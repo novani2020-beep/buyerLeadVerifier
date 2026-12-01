@@ -24,9 +24,14 @@ class ScoredLead:
 BUYER_INTENT_PHRASES = [
     "looking for",
     "need someone to",
+    "need help with",
+    "seeking a",
+    "freelancer needed",
+    "contractor needed",
     "willing to pay",
     "will pay",
     "budget",
+    "quote",
     "hire",
     "hiring",
     "pay you",
@@ -37,24 +42,28 @@ BUYER_INTENT_PHRASES = [
 
 SKILL_KEYWORDS: Dict[str, List[str]] = {
     "Excel / Data Cleanup": [
-        "excel", "csv", "spreadsheet", "data cleaning", "data cleansing",
-        "deduplicate", "deduplication", "format data", "reconcile", "reconciliation"
+        "excel", "csv", "google sheets", "spreadsheet", "data cleaning",
+        "data cleansing", "deduplicate", "deduplication", "duplicates",
+        "format data", "reconcile", "reconciliation", "clean up data"
     ],
     "PDF Extraction": [
-        "pdf to excel", "extract pdf", "pdf data", "invoices", "line items", "tables from pdf"
+        "pdf to excel", "pdf to csv", "extract pdf", "pdf data", "invoice",
+        "invoices", "bank statement", "receipts", "line items", "tables from pdf"
     ],
     "Business Research & SOPs": [
         "sop", "standard operating procedure", "market research", "business plan",
-        "business model", "playbook", "export", "report", "executive brief"
+        "business model", "grant", "playbook", "export", "report", "executive brief"
     ],
     "Python & Automation": [
-        "python", "automate", "automation", "script", "workflow", "parse", "scraper"
+        "python", "automate", "automation", "script", "workflow", "parse",
+        "json", "rss", "scraper"
     ],
 }
 
 # Words that often indicate someone selling a service rather than hiring/buying help
 SELLER_NOISE_PHRASES = [
-    "i will do", "i can do", "dm me for services", "hire me", "my gig", "offering services"
+    "i will do", "i can do", "dm me for services", "hire me", "my gig",
+    "offering services", "for hire", "available for work", "check out my portfolio"
 ]
 
 
