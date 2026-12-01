@@ -77,10 +77,10 @@ def score_lead(post: LeadPost) -> ScoredLead:
     matched_intent = [
         phrase for phrase in BUYER_INTENT_PHRASES if phrase in combined
     ]
-    seller_hits = sum(1 for phrase in SELLER_NOISE_PHRASES if phrase in combined)
-
-    # Base intent score: +15 per matched buyer phrase (capped at 45), minus seller noise
-    intent_score = max(0, min(45, len(matched_intent) * 15) - (seller_hits * 15))
+    if seller_hits > 0:
+    intent_score = 0
+else:
+    intent_score = min(45, len(matched_intent) * 15)
 
     matched_skills: List[str] = []
     raw_skill_points = 0
